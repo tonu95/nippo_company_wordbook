@@ -1,0 +1,1894 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>現場用語 — Factory Japanese Vocabulary</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Theme: "Control panel meets notebook" — inspired by factory
+   equipment plates (stenciled labels, safety yellow/black,
+   indicator-light colors) crossed with a clean study notebook.
+   ============================================================ */
+:root{
+  /* Core palette */
+  --ink:#1c2024;            /* near-black, body text */
+  --paper:#f6f4ee;          /* warm off-white, like manila/notebook paper */
+  --panel:#ffffff;          /* card surfaces */
+  --steel:#3b4a59;          /* steel blue-grey, structural elements */
+  --steel-dark:#232f3b;     /* header / nav background */
+  --line:#d8d3c4;           /* hairline borders on paper */
+ 
+  /* Accent = safety/indicator colors, used sparingly */
+  --signal:#d6492f;         /* safety red-orange — primary accent, CTAs */
+  --signal-dark:#b03a23;
+  --go:#3e8e5c;             /* indicator green — correct / success */
+  --stop:#c23b3b;           /* indicator red — incorrect / delete */
+  --caution:#d99a1f;        /* caution amber — category C */
+ 
+  /* Category tag colors (A/B/C/D = difficulty tiers, like gauge zones) */
+  --cat-a:#3e8e5c;   /* green  = basic */
+  --cat-b:#2f7fb0;   /* blue   = intermediate */
+  --cat-c:#d99a1f;   /* amber  = advanced */
+  --cat-d:#c23b3b;   /* red    = critical/safety terms */
+ 
+  /* Type */
+  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Sawarabi Gothic",sans-serif;
+  --font-body:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+  --font-mono:"Zen Kaku Gothic Mono","Courier New",monospace;
+ 
+  --radius:10px;
+  --shadow-sm:0 1px 3px rgba(28,32,36,0.08);
+  --shadow-md:0 4px 14px rgba(28,32,36,0.12);
+}
+ 
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+  padding-bottom:72px; /* room for bottom nav on mobile */
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,select,textarea{font-family:inherit;font-size:1rem;}
+a{color:inherit;}
+::selection{background:var(--signal);color:#fff;}
+ 
+/* Riveted-plate texture strip used as a recurring structural motif */
+.rivet-strip{
+  height:6px;
+  background:repeating-linear-gradient(90deg,var(--signal) 0 10px, var(--caution) 10px 20px);
+  opacity:0.85;
+}
+ 
+/* ============================================================
+   TOP HEADER
+   ============================================================ */
+header.app-header{
+  background:var(--steel-dark);
+  color:#f1ede2;
+  padding:14px 16px 12px;
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:var(--shadow-md);
+}
+.header-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  color:inherit;
+  cursor:pointer;
+  padding:4px 6px;
+  margin:-4px -6px;
+  border-radius:6px;
+  transition:background 0.15s ease;
+}
+.brand:hover{background:rgba(255,255,255,0.08);}
+.brand:active{background:rgba(255,255,255,0.14);}
+.brand .mark{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.35rem;
+  letter-spacing:0.02em;
+}
+.brand .sub{
+  font-size:0.68rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:#aab4bd;
+  font-family:var(--font-mono);
+}
+.stat-chip{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:20px;
+  padding:5px 10px;
+  color:#dfe6ec;
+  white-space:nowrap;
+}
+ 
+/* ============================================================
+   SCREEN / VIEW CONTAINER
+   Each "page" (home, list, flashcard, quiz, add) is a .view
+   that we show/hide with JS instead of multi-page navigation.
+   ============================================================ */
+main{
+  max-width:760px;
+  margin:0 auto;
+  padding:18px 16px 40px;
+}
+.view{display:none;}
+.view.active{display:block; animation:fadeIn 0.25s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+ 
+/* ============================================================
+   HOME VIEW
+   ============================================================ */
+.home-hero{
+  background:linear-gradient(135deg,var(--steel-dark),var(--steel));
+  color:#f4f1ea;
+  border-radius:var(--radius);
+  padding:22px 18px;
+  margin-bottom:18px;
+  position:relative;
+  overflow:hidden;
+}
+.home-hero::before{
+  content:"電";
+  position:absolute;
+  right:-10px;
+  top:-22px;
+  font-size:9rem;
+  font-family:var(--font-display);
+  color:rgba(255,255,255,0.06);
+  font-weight:700;
+  pointer-events:none;
+}
+.home-hero h1{
+  font-family:var(--font-display);
+  font-size:1.5rem;
+  margin-bottom:6px;
+  position:relative;
+}
+.home-hero p{
+  font-size:0.88rem;
+  color:#cdd6dd;
+  max-width:30ch;
+  position:relative;
+}
+ 
+.home-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:20px;
+}
+.home-tile{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px 14px;
+  text-align:left;
+  box-shadow:var(--shadow-sm);
+  transition:transform 0.15s ease, box-shadow 0.15s ease;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.home-tile:active{transform:scale(0.97);}
+.home-tile .tile-icon{
+  font-size:1.6rem;
+  line-height:1;
+}
+.home-tile .tile-title{
+  font-weight:700;
+  font-size:0.98rem;
+  font-family:var(--font-display);
+}
+.home-tile .tile-desc{
+  font-size:0.78rem;
+  color:#5b6570;
+}
+.home-tile.accent{
+  background:var(--signal);
+  border-color:var(--signal-dark);
+  color:#fff;
+}
+.home-tile.accent .tile-desc{color:#fde3da;}
+ 
+.section-label{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:#7c8793;
+  margin:22px 0 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.section-label::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+ 
+/* Quick stats row on home */
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:6px;
+}
+.stat-box{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 6px;
+  text-align:center;
+}
+.stat-box .num{
+  font-family:var(--font-mono);
+  font-size:1.15rem;
+  font-weight:700;
+}
+.stat-box .lbl{
+  font-size:0.62rem;
+  color:#7c8793;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+}
+.stat-box[data-cat="A"] .num{color:var(--cat-a);}
+.stat-box[data-cat="B"] .num{color:var(--cat-b);}
+.stat-box[data-cat="C"] .num{color:var(--cat-c);}
+.stat-box[data-cat="D"] .num{color:var(--cat-d);}
+ 
+/* ============================================================
+   SEARCH + FILTER BAR (used in Vocabulary List view)
+   ============================================================ */
+.controls-bar{
+  display:flex;
+  gap:8px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.search-box{
+  flex:1 1 100%;
+  position:relative;
+  display:flex;
+  gap:8px;
+}
+.search-box input{
+  flex:1;
+  min-width:0;
+  width:100%;
+  padding:11px 14px 11px 38px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--panel);
+  font-size:0.92rem;
+  color:var(--ink);
+}
+.search-box input:focus{outline:2px solid var(--signal); outline-offset:1px;}
+.search-box .icon{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:0.5;
+  font-size:0.95rem;
+  pointer-events:none;
+}
+.search-btn{
+  flex-shrink:0;
+  background:var(--signal);
+  color:#fff;
+  font-weight:700;
+  font-size:0.85rem;
+  padding:0 18px;
+  border-radius:8px;
+  white-space:nowrap;
+}
+.search-btn:active{background:var(--signal-dark);}
+.filter-pills{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.pill{
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:20px;
+  padding:7px 14px;
+  font-size:0.8rem;
+  font-weight:600;
+  color:#5b6570;
+  transition:all 0.15s ease;
+}
+.pill.active{
+  background:var(--steel-dark);
+  color:#fff;
+  border-color:var(--steel-dark);
+}
+.pill[data-cat="A"].active{background:var(--cat-a); border-color:var(--cat-a);}
+.pill[data-cat="B"].active{background:var(--cat-b); border-color:var(--cat-b);}
+.pill[data-cat="C"].active{background:var(--cat-c); border-color:var(--cat-c);}
+.pill[data-cat="D"].active{background:var(--cat-d); border-color:var(--cat-d);}
+ 
+/* ============================================================
+   VOCAB CARD (list view item)
+   ============================================================ */
+.vocab-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.vocab-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:5px solid var(--cat-a);
+  border-radius:8px;
+  padding:13px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  box-shadow:var(--shadow-sm);
+}
+.vocab-card[data-cat="A"]{border-left-color:var(--cat-a);}
+.vocab-card[data-cat="B"]{border-left-color:var(--cat-b);}
+.vocab-card[data-cat="C"]{border-left-color:var(--cat-c);}
+.vocab-card[data-cat="D"]{border-left-color:var(--cat-d);}
+.vocab-main{flex:1; min-width:0;}
+.vocab-kanji{
+  font-size:1.3rem;
+  font-weight:700;
+  font-family:var(--font-display);
+}
+.vocab-sub{
+  font-size:0.8rem;
+  color:#6b7480;
+  margin-top:1px;
+}
+.vocab-sub .dot{margin:0 5px; opacity:0.5;}
+.vocab-meaning{
+  font-size:0.82rem;
+  color:var(--steel);
+  margin-top:3px;
+  font-weight:600;
+}
+.vocab-actions{
+  display:flex;
+  gap:4px;
+  flex-shrink:0;
+}
+.icon-btn{
+  width:32px;
+  height:32px;
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:0.95rem;
+  background:var(--paper);
+  border:1px solid var(--line);
+}
+.icon-btn:active{background:var(--line);}
+.icon-btn.danger{color:var(--stop);}
+ 
+.empty-state{
+  text-align:center;
+  padding:40px 20px;
+  color:#8a9099;
+}
+.empty-state .big-icon{font-size:2.4rem; margin-bottom:8px;}
+ 
+/* ============================================================
+   BUTTONS (shared)
+   ============================================================ */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:11px 18px;
+  border-radius:8px;
+  font-weight:700;
+  font-size:0.9rem;
+  border:1px solid transparent;
+}
+.btn-primary{background:var(--signal); color:#fff;}
+.btn-primary:active{background:var(--signal-dark);}
+.btn-secondary{background:var(--panel); color:var(--ink); border-color:var(--line);}
+.btn-secondary:active{background:var(--paper);}
+.btn-ghost{background:transparent; color:var(--steel); text-decoration:underline;}
+.btn-block{width:100%;}
+.btn:disabled{opacity:0.45; cursor:not-allowed;}
+ 
+.back-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:16px;
+}
+.back-btn{
+  font-size:0.85rem;
+  font-weight:700;
+  color:var(--steel);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.view-title{
+  font-family:var(--font-display);
+  font-size:1.2rem;
+  font-weight:700;
+}
+ 
+/* ============================================================
+   FLASHCARD MODE
+   ============================================================ */
+.flash-progress{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  color:#6b7480;
+}
+.progress-track{
+  flex:1;
+  height:6px;
+  background:var(--line);
+  border-radius:4px;
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:var(--signal);
+  transition:width 0.25s ease;
+}
+ 
+.flash-stage{
+  perspective:1400px;
+  margin-bottom:18px;
+}
+.flashcard{
+  position:relative;
+  width:100%;
+  min-height:280px;
+  cursor:pointer;
+}
+.flashcard-inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-height:280px;
+  transition:transform 0.5s cubic-bezier(.4,.2,.2,1);
+  transform-style:preserve-3d;
+}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+.flash-face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  border-radius:14px;
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-md);
+  padding:28px 22px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.flash-front{
+  background:var(--panel);
+}
+.flash-front .cat-tag{position:absolute; top:14px; left:14px;}
+.flash-front .tap-hint{
+  position:absolute;
+  bottom:14px;
+  font-size:0.72rem;
+  color:#9aa1a9;
+  font-family:var(--font-mono);
+}
+.flash-kanji{
+  font-family:var(--font-display);
+  font-size:3rem;
+  font-weight:700;
+  margin-bottom:10px;
+}
+.flash-hira{
+  font-size:1.3rem;
+  color:#6b7480;
+}
+.flash-back{
+  background:var(--steel-dark);
+  color:#f1ede2;
+  transform:rotateY(180deg);
+  gap:10px;
+}
+.flash-romaji{
+  font-family:var(--font-mono);
+  font-size:1.1rem;
+  color:#9fd6b0;
+  letter-spacing:0.03em;
+}
+.flash-en{
+  font-size:1.5rem;
+  font-weight:700;
+  font-family:var(--font-display);
+}
+.flash-example{
+  font-size:0.85rem;
+  color:#cdd6dd;
+  margin-top:6px;
+  border-top:1px solid rgba(255,255,255,0.15);
+  padding-top:10px;
+  width:100%;
+}
+.flash-explain{
+  font-size:0.78rem;
+  color:#aab4bd;
+  font-style:italic;
+}
+ 
+.flash-nav{
+  display:flex;
+  gap:10px;
+}
+.flash-nav .btn{flex:1;}
+ 
+.cat-tag{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-mono);
+  font-weight:700;
+  font-size:0.7rem;
+  width:22px;
+  height:22px;
+  border-radius:5px;
+  color:#fff;
+}
+.cat-tag[data-cat="A"]{background:var(--cat-a);}
+.cat-tag[data-cat="B"]{background:var(--cat-b);}
+.cat-tag[data-cat="C"]{background:var(--cat-c);}
+.cat-tag[data-cat="D"]{background:var(--cat-d);}
+ 
+/* ============================================================
+   QUIZ MODE
+   ============================================================ */
+.quiz-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:24px 20px;
+  box-shadow:var(--shadow-md);
+}
+.quiz-meta{
+  display:flex;
+  justify-content:space-between;
+  font-family:var(--font-mono);
+  font-size:0.75rem;
+  color:#7c8793;
+  margin-bottom:14px;
+}
+.quiz-question{
+  text-align:center;
+  margin-bottom:24px;
+}
+.quiz-question .q-label{
+  font-size:0.78rem;
+  color:#8a9099;
+  margin-bottom:6px;
+}
+.quiz-kanji-big{
+  font-family:var(--font-display);
+  font-size:2.4rem;
+  font-weight:700;
+}
+.quiz-hira-big{
+  font-size:1.1rem;
+  color:#6b7480;
+  margin-top:4px;
+}
+.quiz-options{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.quiz-option{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+  width:100%;
+  padding:13px 14px;
+  border:1.5px solid var(--line);
+  border-radius:9px;
+  background:var(--panel);
+  font-size:0.92rem;
+  font-weight:600;
+  color:var(--ink);
+  transition:all 0.15s ease;
+}
+.quiz-option .opt-letter{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:var(--paper);
+  border:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.quiz-option:active{background:var(--paper);}
+.quiz-option.correct{
+  background:#e9f6ee;
+  border-color:var(--go);
+  color:#1e5b36;
+}
+.quiz-option.correct .opt-letter{background:var(--go); color:#fff; border-color:var(--go);}
+.quiz-option.incorrect{
+  background:#fbeaea;
+  border-color:var(--stop);
+  color:#7a2424;
+}
+.quiz-option.incorrect .opt-letter{background:var(--stop); color:#fff; border-color:var(--stop);}
+.quiz-option:disabled{cursor:default;}
+.quiz-option:disabled:not(.correct):not(.incorrect){opacity:0.5;}
+ 
+.quiz-feedback{
+  margin-top:16px;
+  padding:12px 14px;
+  border-radius:8px;
+  font-size:0.85rem;
+  display:none;
+}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.right{background:#e9f6ee; color:#1e5b36;}
+.quiz-feedback.wrong{background:#fbeaea; color:#7a2424;}
+ 
+.quiz-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:16px;
+}
+.quiz-score{
+  font-family:var(--font-mono);
+  font-size:0.85rem;
+  color:#5b6570;
+}
+.quiz-score b{color:var(--ink); font-size:1rem;}
+ 
+.quiz-result{
+  text-align:center;
+  padding:30px 18px;
+}
+.quiz-result .result-num{
+  font-family:var(--font-mono);
+  font-size:3rem;
+  font-weight:700;
+  color:var(--signal);
+}
+.quiz-result .result-lbl{
+  color:#6b7480;
+  margin-bottom:20px;
+}
+ 
+/* ============================================================
+   ADD / EDIT WORD FORM
+   ============================================================ */
+.form-group{margin-bottom:14px;}
+.form-group label{
+  display:block;
+  font-size:0.78rem;
+  font-weight:700;
+  color:#5b6570;
+  margin-bottom:5px;
+  text-transform:uppercase;
+  letter-spacing:0.03em;
+}
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--panel);
+  color:var(--ink);
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+  outline:2px solid var(--signal);
+  outline-offset:1px;
+}
+.form-group textarea{resize:vertical; min-height:60px;}
+.form-row{display:flex; gap:10px;}
+.form-row .form-group{flex:1;}
+.cat-radio-group{
+  display:flex;
+  gap:8px;
+}
+.cat-radio{
+  flex:1;
+  position:relative;
+}
+.cat-radio input{
+  position:absolute;
+  opacity:0;
+  width:100%;
+  height:100%;
+  cursor:pointer;
+}
+.cat-radio .cat-radio-label{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:10px 4px;
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  font-weight:700;
+  font-size:0.85rem;
+  color:#8a9099;
+}
+.cat-radio input:checked + .cat-radio-label{
+  border-color:var(--steel-dark);
+  background:var(--steel-dark);
+  color:#fff;
+}
+.cat-radio[data-cat="A"] input:checked + .cat-radio-label{background:var(--cat-a); border-color:var(--cat-a);}
+.cat-radio[data-cat="B"] input:checked + .cat-radio-label{background:var(--cat-b); border-color:var(--cat-b);}
+.cat-radio[data-cat="C"] input:checked + .cat-radio-label{background:var(--cat-c); border-color:var(--cat-c);}
+.cat-radio[data-cat="D"] input:checked + .cat-radio-label{background:var(--cat-d); border-color:var(--cat-d);}
+.cat-radio .cat-radio-label small{font-size:0.62rem; font-weight:400; opacity:0.85;}
+ 
+.form-actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.form-actions .btn{flex:1;}
+ 
+.toast{
+  position:fixed;
+  bottom:84px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--steel-dark);
+  color:#fff;
+  padding:11px 20px;
+  border-radius:30px;
+  font-size:0.85rem;
+  font-weight:600;
+  box-shadow:var(--shadow-md);
+  opacity:0;
+  pointer-events:none;
+  transition:all 0.25s ease;
+  z-index:200;
+  white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+ 
+/* ============================================================
+   BOTTOM NAV (mobile primary navigation)
+   ============================================================ */
+nav.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:var(--panel);
+  border-top:1px solid var(--line);
+  display:flex;
+  z-index:60;
+  box-shadow:0 -2px 10px rgba(0,0,0,0.06);
+}
+nav.bottom-nav button{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:9px 0 8px;
+  font-size:0.65rem;
+  font-weight:700;
+  color:#9aa1a9;
+}
+nav.bottom-nav button .nav-icon{font-size:1.2rem;}
+nav.bottom-nav button.active{color:var(--signal);}
+ 
+/* ============================================================
+   MISC: confirm dialog (delete confirmation)
+   ============================================================ */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(20,22,25,0.5);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:300;
+  padding:20px;
+}
+.modal-overlay.show{display:flex;}
+.modal-box{
+  background:var(--panel);
+  border-radius:12px;
+  padding:22px;
+  max-width:340px;
+  width:100%;
+  text-align:center;
+  box-shadow:var(--shadow-md);
+}
+.modal-box .modal-icon{font-size:1.8rem; margin-bottom:8px;}
+.modal-box h3{font-family:var(--font-display); margin-bottom:6px;}
+.modal-box p{font-size:0.85rem; color:#6b7480; margin-bottom:18px;}
+.modal-actions{display:flex; gap:10px;}
+.modal-actions .btn{flex:1;}
+ 
+/* Reduced motion support */
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important; transition:none !important;}
+}
+ 
+/* Larger screens: a touch more breathing room, no layout change needed
+   since the container is already capped at 760px (mobile-first scales up cleanly) */
+@media (min-width:600px){
+  .home-grid{grid-template-columns:repeat(4,1fr);}
+}
+ 
+/* Very narrow phones: shrink the search button so input keeps enough room */
+@media (max-width:360px){
+  .search-btn{padding:0 12px; font-size:0.78rem;}
+}
+</style>
+</head>
+<body>
+ 
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="app-header">
+  <div class="header-row">
+    <button class="brand" data-nav="home" title="Go to home page" aria-label="Go to home page">
+      <span class="mark">現場用語</span>
+      <span class="sub">Factory JP</span>
+    </button>
+    <span class="stat-chip" id="headerStat">0 words</span>
+  </div>
+</header>
+<div class="rivet-strip"></div>
+ 
+<main>
+ 
+  <!-- ============================================================
+       VIEW: HOME
+       ============================================================ -->
+  <section class="view active" id="view-home">
+    <div class="home-hero">
+      <h1>Master factory &amp; equipment Japanese</h1>
+      <p>Kanji, hiragana, romaji and meaning — built for technical work on the floor.</p>
+    </div>
+ 
+    <div class="stats-row" id="homeStatsRow">
+      <!-- filled by JS: count per category A/B/C/D -->
+    </div>
+ 
+    <div class="home-grid">
+      <button class="home-tile accent" data-nav="flashcard">
+        <span class="tile-icon">🔄</span>
+        <span class="tile-title">Flashcards</span>
+        <span class="tile-desc">Flip to reveal meaning</span>
+      </button>
+      <button class="home-tile" data-nav="quiz">
+        <span class="tile-icon">📝</span>
+        <span class="tile-title">Quiz</span>
+        <span class="tile-desc">Multiple choice test</span>
+      </button>
+      <button class="home-tile" data-nav="list">
+        <span class="tile-icon">📚</span>
+        <span class="tile-title">Vocabulary</span>
+        <span class="tile-desc">Browse &amp; search all words</span>
+      </button>
+      <button class="home-tile" data-nav="add">
+        <span class="tile-icon">➕</span>
+        <span class="tile-title">Add Word</span>
+        <span class="tile-desc">Save your own term</span>
+      </button>
+    </div>
+ 
+    <div class="section-label">Category guide</div>
+    <div class="vocab-list">
+      <div class="vocab-card" data-cat="A"><div class="vocab-main"><span class="cat-tag" data-cat="A">A</span>&nbsp; Basic — everyday floor terms</div></div>
+      <div class="vocab-card" data-cat="B"><div class="vocab-main"><span class="cat-tag" data-cat="B">B</span>&nbsp; Intermediate — operations</div></div>
+      <div class="vocab-card" data-cat="C"><div class="vocab-main"><span class="cat-tag" data-cat="C">C</span>&nbsp; Advanced — maintenance/technical</div></div>
+      <div class="vocab-card" data-cat="D"><div class="vocab-main"><span class="cat-tag" data-cat="D">D</span>&nbsp; Critical — safety &amp; alarms</div></div>
+    </div>
+  </section>
+ 
+  <!-- ============================================================
+       VIEW: VOCABULARY LIST
+       ============================================================ -->
+  <section class="view" id="view-list">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">← Home</button>
+    </div>
+    <div class="view-title" style="margin-bottom:14px;">Vocabulary</div>
+ 
+    <div class="controls-bar">
+      <form class="search-box" id="searchForm">
+        <span class="icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search kanji, hiragana, romaji, or meaning...">
+        <button type="submit" class="search-btn" id="searchBtn" aria-label="Search">Search</button>
+      </form>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-cat="ALL">All</button>
+        <button class="pill" data-cat="A">A</button>
+        <button class="pill" data-cat="B">B</button>
+        <button class="pill" data-cat="C">C</button>
+        <button class="pill" data-cat="D">D</button>
+      </div>
+    </div>
+ 
+    <div class="vocab-list" id="vocabListContainer">
+      <!-- filled by JS -->
+    </div>
+  </section>
+ 
+  <!-- ============================================================
+       VIEW: FLASHCARD MODE
+       ============================================================ -->
+  <section class="view" id="view-flashcard">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">← Home</button>
+    </div>
+    <div class="view-title" style="margin-bottom:14px;">Flashcards</div>
+ 
+    <div class="filter-pills" id="flashFilterPills" style="margin-bottom:14px;">
+      <button class="pill active" data-cat="ALL">All</button>
+      <button class="pill" data-cat="A">A</button>
+      <button class="pill" data-cat="B">B</button>
+      <button class="pill" data-cat="C">C</button>
+      <button class="pill" data-cat="D">D</button>
+    </div>
+ 
+    <div class="flash-progress">
+      <span id="flashPosLabel">1 / 1</span>
+      <div class="progress-track"><div class="progress-fill" id="flashProgressFill" style="width:0%"></div></div>
+    </div>
+ 
+    <div class="flash-stage">
+      <div class="flashcard" id="flashcardEl">
+        <div class="flashcard-inner" id="flashcardInner">
+          <div class="flash-face flash-front">
+            <span class="cat-tag" id="flashCatTag" data-cat="A">A</span>
+            <div class="flash-kanji" id="flashKanji">—</div>
+            <div class="flash-hira" id="flashHira">—</div>
+            <span class="tap-hint">Tap card to flip</span>
+          </div>
+          <div class="flash-face flash-back">
+            <div class="flash-romaji" id="flashRomaji">—</div>
+            <div class="flash-en" id="flashEn">—</div>
+            <div class="flash-example" id="flashExample"></div>
+            <div class="flash-explain" id="flashExplain"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="flash-nav">
+      <button class="btn btn-secondary" id="flashPrevBtn">← Prev</button>
+      <button class="btn btn-secondary" id="flashShuffleBtn">🔀 Shuffle</button>
+      <button class="btn btn-primary" id="flashNextBtn">Next →</button>
+    </div>
+  </section>
+ 
+  <!-- ============================================================
+       VIEW: QUIZ MODE
+       ============================================================ -->
+  <section class="view" id="view-quiz">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">← Home</button>
+    </div>
+    <div class="view-title" style="margin-bottom:14px;">Quiz</div>
+ 
+    <!-- Quiz setup screen -->
+    <div id="quizSetup">
+      <p style="font-size:0.88rem; color:#5b6570; margin-bottom:16px;">Choose a category to test, or quiz on everything.</p>
+      <div class="filter-pills" id="quizFilterPills" style="margin-bottom:20px;">
+        <button class="pill active" data-cat="ALL">All</button>
+        <button class="pill" data-cat="A">A</button>
+        <button class="pill" data-cat="B">B</button>
+        <button class="pill" data-cat="C">C</button>
+        <button class="pill" data-cat="D">D</button>
+      </div>
+      <button class="btn btn-primary btn-block" id="startQuizBtn">Start Quiz</button>
+      <p id="quizNotEnoughMsg" style="display:none; color:var(--stop); font-size:0.82rem; margin-top:10px; text-align:center;">Need at least 4 words in this category to generate multiple-choice options.</p>
+    </div>
+ 
+    <!-- Active quiz question -->
+    <div id="quizActive" style="display:none;">
+      <div class="quiz-card">
+        <div class="quiz-meta">
+          <span id="quizProgressLabel">Question 1 / 10</span>
+          <span id="quizCatLabel">All</span>
+        </div>
+        <div class="quiz-question">
+          <div class="q-label">「<span id="quizQKanji">電源</span>」means what?</div>
+          <div class="quiz-hira-big" id="quizQHira">でんげん</div>
+        </div>
+        <div class="quiz-options" id="quizOptionsContainer">
+          <!-- filled by JS -->
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+      </div>
+      <div class="quiz-footer">
+        <span class="quiz-score">Score: <b id="quizScoreLabel">0</b> / <span id="quizTotalLabel">0</span></span>
+        <button class="btn btn-primary" id="quizNextBtn" disabled>Next →</button>
+      </div>
+    </div>
+ 
+    <!-- Quiz results -->
+    <div id="quizResult" style="display:none;">
+      <div class="quiz-card quiz-result">
+        <div class="result-num" id="resultScore">0/0</div>
+        <div class="result-lbl" id="resultLabel">questions correct</div>
+        <button class="btn btn-primary btn-block" id="quizRetryBtn">Try Again</button>
+        <div style="height:8px;"></div>
+        <button class="btn btn-secondary btn-block" data-nav="home">Back Home</button>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ============================================================
+       VIEW: ADD / EDIT WORD
+       ============================================================ -->
+  <section class="view" id="view-add">
+    <div class="back-row">
+      <button class="back-btn" data-nav="home">← Home</button>
+    </div>
+    <div class="view-title" style="margin-bottom:14px;" id="addViewTitle">Add Word</div>
+ 
+    <form id="wordForm">
+      <!-- Hidden field tracks whether we're editing an existing word (its id) or adding new (empty) -->
+      <input type="hidden" id="editingId" value="">
+ 
+      <div class="form-group">
+        <label for="inputKanji">Kanji *</label>
+        <input type="text" id="inputKanji" placeholder="例: 電源" required>
+      </div>
+ 
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputHiragana">Hiragana *</label>
+          <input type="text" id="inputHiragana" placeholder="でんげん" required>
+        </div>
+        <div class="form-group">
+          <label for="inputRomaji">Romaji *</label>
+          <input type="text" id="inputRomaji" placeholder="dengen" required>
+        </div>
+      </div>
+ 
+      <div class="form-group">
+        <label for="inputMeaning">English Meaning *</label>
+        <input type="text" id="inputMeaning" placeholder="Power supply" required>
+      </div>
+ 
+      <div class="form-group">
+        <label for="inputExample">Example Sentence (optional)</label>
+        <textarea id="inputExample" placeholder="電源を入れてください。(Please turn on the power.)"></textarea>
+      </div>
+ 
+      <div class="form-group">
+        <label for="inputExplain">Simple Explanation (optional)</label>
+        <textarea id="inputExplain" placeholder="Used when referring to turning equipment on/off."></textarea>
+      </div>
+ 
+      <div class="form-group">
+        <label>Category Level *</label>
+        <div class="cat-radio-group">
+          <div class="cat-radio" data-cat="A">
+            <input type="radio" name="category" value="A" id="catA" checked>
+            <label class="cat-radio-label" for="catA">A<small>Basic</small></label>
+          </div>
+          <div class="cat-radio" data-cat="B">
+            <input type="radio" name="category" value="B" id="catB">
+            <label class="cat-radio-label" for="catB">B<small>Inter.</small></label>
+          </div>
+          <div class="cat-radio" data-cat="C">
+            <input type="radio" name="category" value="C" id="catC">
+            <label class="cat-radio-label" for="catC">C<small>Adv.</small></label>
+          </div>
+          <div class="cat-radio" data-cat="D">
+            <input type="radio" name="category" value="D" id="catD">
+            <label class="cat-radio-label" for="catD">D<small>Critical</small></label>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" id="cancelFormBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submitFormBtn">Save Word</button>
+      </div>
+    </form>
+  </section>
+ 
+</main>
+ 
+<!-- Toast notification (e.g. "Word saved", "Word deleted") -->
+<div class="toast" id="toast"></div>
+ 
+<!-- Delete confirmation modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon">🗑️</div>
+    <h3>Delete this word?</h3>
+    <p id="deleteModalText">This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+      <button class="btn btn-primary" id="confirmDeleteBtn" style="background:var(--stop);">Delete</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ============================================================
+     BOTTOM NAVIGATION
+     ============================================================ -->
+<nav class="bottom-nav">
+  <button data-nav="home" class="active"><span class="nav-icon">🏠</span>Home</button>
+  <button data-nav="list"><span class="nav-icon">📚</span>Words</button>
+  <button data-nav="flashcard"><span class="nav-icon">🔄</span>Cards</button>
+  <button data-nav="quiz"><span class="nav-icon">📝</span>Quiz</button>
+  <button data-nav="add"><span class="nav-icon">➕</span>Add</button>
+</nav>
+ 
+<script>
+/* ================================================================
+   JAPANESE FACTORY VOCABULARY APP
+   All logic in vanilla JS. No build tools, no server, no
+   external dependencies. Works fully offline once the file
+   is opened in a browser.
+   ================================================================ */
+ 
+/* ----------------------------------------------------------------
+   1. DEFAULT VOCABULARY DATABASE
+   This is the starter word list (factory / equipment operation
+   theme). The user's own words (added via the Add Word form) are
+   merged in from LocalStorage on top of this list.
+   Each word has a unique "id" so we can edit/delete it reliably.
+   ---------------------------------------------------------------- */
+const DEFAULT_WORDS = [
+  { id:"d1", kanji:"電源", hiragana:"でんげん", romaji:"dengen", meaning:"Power", example:"電源を入れてください。(Please turn on the power.)", explain:"Refers to the main power supply of a machine or control panel.", category:"A" },
+  { id:"d2", kanji:"投入", hiragana:"とうにゅう", romaji:"tounyuu", meaning:"Turn on / supply", example:"電源を投入します。(I will supply the power / turn it on.)", explain:"Often paired with 電源 — '電源投入' means powering on a system.", category:"A" },
+  { id:"d3", kanji:"状態", hiragana:"じょうたい", romaji:"joutai", meaning:"State", example:"現在の状態を確認してください。(Please check the current state.)", explain:"General word for the condition or status of a machine or process.", category:"A" },
+  { id:"d4", kanji:"点灯", hiragana:"てんとう", romaji:"tentou", meaning:"Light ON", example:"ランプが点灯しています。(The lamp is lit.)", explain:"Used when an indicator light turns on.", category:"A" },
+  { id:"d5", kanji:"消灯", hiragana:"しょうとう", romaji:"shoutou", meaning:"Light OFF", example:"ランプが消灯しました。(The lamp turned off.)", explain:"The opposite of 点灯 — when an indicator light goes dark.", category:"A" },
+  { id:"d6", kanji:"点滅", hiragana:"てんめつ", romaji:"tenmetsu", meaning:"Blinking", example:"警報ランプが点滅しています。(The alarm lamp is blinking.)", explain:"Describes a light flashing on and off, often signaling a warning.", category:"A" },
+  { id:"d7", kanji:"表示", hiragana:"ひょうじ", romaji:"hyouji", meaning:"Display", example:"温度が表示されます。(The temperature is displayed.)", explain:"Used for anything shown on a screen or display panel.", category:"A" },
+  { id:"d8", kanji:"温度", hiragana:"おんど", romaji:"ondo", meaning:"Temperature", example:"温度を確認してください。(Please check the temperature.)", explain:"Common reading on gauges and control panels.", category:"A" },
+  { id:"d9", kanji:"設定", hiragana:"せってい", romaji:"settei", meaning:"Setting", example:"設定を変更します。(I will change the setting.)", explain:"General term for configuring a machine's parameters.", category:"A" },
+  { id:"d10", kanji:"設定値", hiragana:"せっていち", romaji:"setteichi", meaning:"Set value", example:"設定値を入力してください。(Please enter the set value.)", explain:"The specific numeric value entered into a setting.", category:"A" },
+  { id:"d11", kanji:"加熱", hiragana:"かねつ", romaji:"kanetsu", meaning:"Heating", example:"加熱を開始します。(I will start heating.)", explain:"The process of applying heat, e.g. via a heater.", category:"A" },
+  { id:"d12", kanji:"開始", hiragana:"かいし", romaji:"kaishi", meaning:"Start", example:"作業を開始します。(I will start the work.)", explain:"Used to mark the beginning of a process or task.", category:"A" },
+  { id:"d13", kanji:"終了", hiragana:"しゅうりょう", romaji:"shuuryou", meaning:"End", example:"作業が終了しました。(The work has ended.)", explain:"Used to mark the completion of a process or task.", category:"A" },
+  { id:"d14", kanji:"増加", hiragana:"ぞうか", romaji:"zouka", meaning:"Increase", example:"温度が増加しています。(The temperature is increasing.)", explain:"Describes a value going up, e.g. temperature or count.", category:"A" },
+  { id:"d15", kanji:"減少", hiragana:"げんしょう", romaji:"genshou", meaning:"Decrease", example:"温度が減少しています。(The temperature is decreasing.)", explain:"Describes a value going down, e.g. temperature or count.", category:"A" },
+  { id:"d16", kanji:"範囲", hiragana:"はんい", romaji:"hani", meaning:"Range", example:"設定範囲を確認してください。(Please check the setting range.)", explain:"The allowed minimum-to-maximum range for a value.", category:"A" },
+  { id:"d17", kanji:"初期値", hiragana:"しょきち", romaji:"shokichi", meaning:"Initial value", example:"初期値に戻します。(I will return it to the initial value.)", explain:"The default value a setting starts at before any change.", category:"A" },
+  { id:"d18", kanji:"スタート", hiragana:"すたーと", romaji:"sutaato", meaning:"Start", example:"スタートボタンを押してください。(Please press the start button.)", explain:"Loanword from English 'start', used for buttons and processes.", category:"A" },
+  { id:"d19", kanji:"タイマー", hiragana:"たいまー", romaji:"taimaa", meaning:"Timer", example:"タイマーをセットします。(I will set the timer.)", explain:"Loanword from English 'timer' — counts down or up for a process.", category:"A" },
+  { id:"d20", kanji:"カウントダウン", hiragana:"かうんとだうん", romaji:"kauntodaun", meaning:"Countdown", example:"カウントダウンが始まりました。(The countdown has started.)", explain:"Counting down from a set time to zero.", category:"A" },
+  { id:"d21", kanji:"カウントアップ", hiragana:"かうんとあっぷ", romaji:"kauntoappu", meaning:"Count up", example:"カウントアップで時間を計ります。(I will measure time by counting up.)", explain:"Counting up from zero, the opposite of countdown.", category:"A" },
+  { id:"d22", kanji:"ランプ", hiragana:"らんぷ", romaji:"ranpu", meaning:"Lamp", example:"ランプが点灯しています。(The lamp is lit.)", explain:"Loanword from English 'lamp' — an indicator light.", category:"A" },
+  { id:"d23", kanji:"モード", hiragana:"もーど", romaji:"moodo", meaning:"Mode", example:"モードを切り替えます。(I will switch the mode.)", explain:"Loanword from English 'mode' — an operating mode of a machine.", category:"A" },
+  { id:"d24", kanji:"温度センサ", hiragana:"おんどせんさ", romaji:"ondo sensa", meaning:"Temperature sensor", example:"温度センサが異常を検知しました。(The temperature sensor detected an abnormality.)", explain:"The sensor component that measures temperature.", category:"A" },
+  { id:"d25", kanji:"ヒーター", hiragana:"ひーたー", romaji:"hiitaa", meaning:"Heater", example:"ヒーターが作動しています。(The heater is operating.)", explain:"Loanword from English 'heater' — the heating element.", category:"A" },
+  { id:"d26", kanji:"冷却", hiragana:"れいきゃく", romaji:"reikyaku", meaning:"Cooling", example:"冷却を開始します。(I will start cooling.)", explain:"The process of lowering temperature, often via a fan or coolant.", category:"A" },
+  { id:"d27", kanji:"異常停止", hiragana:"いじょうていし", romaji:"ijou teishi", meaning:"Emergency stop / fault stop", example:"異常停止が発生しました。(An emergency/fault stop occurred.)", explain:"A safety stop triggered automatically when something goes wrong.", category:"A" },
+  { id:"d28", kanji:"警報", hiragana:"けいほう", romaji:"keihou", meaning:"Alarm", example:"警報が鳴りました。(The alarm sounded.)", explain:"An audible or visual alert signaling a problem.", category:"A" },
+  { id:"d29", kanji:"復帰", hiragana:"ふっき", romaji:"fukki", meaning:"Return / recovery / reset", example:"エラーから復帰します。(I will recover from the error.)", explain:"Returning a machine to normal state after a stop or error, often via a reset button.", category:"A" },
+  { id:"d30", kanji:"確定", hiragana:"かくてい", romaji:"kakutei", meaning:"Confirm / apply", example:"設定値を確定します。(I will confirm the set value.)", explain:"Locking in or applying an entered value.", category:"A" },
+  { id:"d31", kanji:"変更", hiragana:"へんこう", romaji:"henkou", meaning:"Change / modify", example:"設定を変更します。(I will change the setting.)", explain:"General word for modifying any setting or configuration.", category:"A" },
+  { id:"d32", kanji:"現在温度", hiragana:"げんざいおんど", romaji:"genzai ondo", meaning:"Current temperature", example:"現在温度を表示します。(The current temperature is displayed.)", explain:"The real-time temperature reading right now, as opposed to a target value.", category:"B" },
+  { id:"d33", kanji:"作動", hiragana:"さどう", romaji:"sadou", meaning:"Operate", example:"ヒーターが作動しています。(The heater is operating.)", explain:"A machine or component actively running/functioning.", category:"B" },
+  { id:"d34", kanji:"出力", hiragana:"しゅつりょく", romaji:"shutsuryoku", meaning:"Output", example:"12V出力を確認してください。(Please check the 12V output.)", explain:"The output signal, power, or value coming from a device.", category:"B" },
+  { id:"d35", kanji:"押す", hiragana:"おす", romaji:"osu", meaning:"Press", example:"ボタンを押してください。(Please press the button.)", explain:"Basic verb for pressing a button or switch.", category:"B" },
+  { id:"d36", kanji:"異常", hiragana:"いじょう", romaji:"ijou", meaning:"Abnormal", example:"異常を検知しました。(An abnormality was detected.)", explain:"Used when a machine detects something outside normal parameters.", category:"B" },
+  { id:"d37", kanji:"到達", hiragana:"とうたつ", romaji:"toutatsu", meaning:"Reach", example:"設定温度に到達しました。(It reached the set temperature.)", explain:"Reaching a target value, such as a set temperature.", category:"B" },
+  { id:"d38", kanji:"時間", hiragana:"じかん", romaji:"jikan", meaning:"Time", example:"時間を設定してください。(Please set the time.)", explain:"General word for time or duration.", category:"B" },
+  { id:"d39", kanji:"秒", hiragana:"びょう", romaji:"byou", meaning:"Second", example:"10秒待ってください。(Please wait 10 seconds.)", explain:"Counter word for seconds.", category:"B" },
+  { id:"d40", kanji:"分", hiragana:"ふん", romaji:"fun", meaning:"Minute", example:"5分後に開始します。(It will start in 5 minutes.)", explain:"Counter word for minutes.", category:"B" },
+  { id:"d41", kanji:"切替", hiragana:"きりかえ", romaji:"kirikae", meaning:"Switch / change", example:"モードを切替します。(I will switch the mode.)", explain:"Switching between two states or modes.", category:"B" },
+  { id:"d42", kanji:"一次電源", hiragana:"いちじでんげん", romaji:"ichiji dengen", meaning:"Main power", example:"一次電源を確認してください。(Please check the main power supply.)", explain:"The primary/main power input to a system, as opposed to a secondary supply.", category:"C" },
+  { id:"d43", kanji:"WAIT状態", hiragana:"うぇいとじょうたい", romaji:"weito joutai", meaning:"Wait state", example:"WAIT状態が続いています。(It remains in the wait state.)", explain:"A standby state where the machine is waiting before proceeding.", category:"C" },
+  { id:"d44", kanji:"LED", hiragana:"えるいーでぃー", romaji:"eru ii dii", meaning:"LED", example:"LEDが点滅しています。(The LED is blinking.)", explain:"Light Emitting Diode — a small indicator light on equipment.", category:"C" },
+  { id:"d45", kanji:"7セグ / 7SEG", hiragana:"ななせぐ", romaji:"nanasegu", meaning:"7-segment display", example:"7セグに数値が表示されます。(The numeric value is displayed on the 7-segment display.)", explain:"A 7-segment display shows digits using seven lit segments, common on control panels.", category:"C" },
+  { id:"d46", kanji:"数値", hiragana:"すうち", romaji:"suuchi", meaning:"Numeric value", example:"数値を入力してください。(Please enter the numeric value.)", explain:"Any number entered or displayed, such as a setting or reading.", category:"C" },
+  { id:"d47", kanji:"放置", hiragana:"ほうち", romaji:"houchi", meaning:"Leave without operation", example:"長時間放置しないでください。(Please do not leave it unattended for a long time.)", explain:"Leaving a machine running or idle without operating it.", category:"C" },
+  { id:"d48", kanji:"上昇", hiragana:"じょうしょう", romaji:"joushou", meaning:"Rise", example:"温度が上昇しています。(The temperature is rising.)", explain:"A value going up over time, similar to 増加 but often used for gradual rises.", category:"C" },
+  { id:"d49", kanji:"同時", hiragana:"どうじ", romaji:"douji", meaning:"Simultaneously", example:"同時に作動します。(They operate simultaneously.)", explain:"Two or more things happening at the same time.", category:"C" },
+  { id:"d50", kanji:"注意", hiragana:"ちゅうい", romaji:"chuui", meaning:"Note / caution", example:"取り扱いに注意してください。(Please handle with caution.)", explain:"A caution or warning to pay close attention.", category:"C" },
+  { id:"d51", kanji:"裏設定", hiragana:"うらせってい", romaji:"urasettei", meaning:"Hidden setting", example:"裏設定を変更しないでください。(Please do not change the hidden setting.)", explain:"An advanced/hidden configuration not normally accessed during regular operation.", category:"C" },
+  { id:"d52", kanji:"補正", hiragana:"ほせい", romaji:"hosei", meaning:"Correction", example:"温度を補正します。(I will correct the temperature reading.)", explain:"Adjusting a measured value to correct for an offset or error.", category:"C" },
+  { id:"d53", kanji:"基板", hiragana:"きばん", romaji:"kiban", meaning:"Circuit board", example:"基板を確認してください。(Please check the circuit board.)", explain:"The printed circuit board (PCB) inside equipment.", category:"C" },
+  { id:"d54", kanji:"循環ファン", hiragana:"じゅんかんふぁん", romaji:"junkan fan", meaning:"Circulation fan", example:"循環ファンが作動しています。(The circulation fan is operating.)", explain:"A fan that circulates air, often for even heating or cooling.", category:"C" },
+  { id:"d55", kanji:"遅延時間", hiragana:"ちえんじかん", romaji:"chien jikan", meaning:"Delay time", example:"遅延時間を設定します。(I will set the delay time.)", explain:"The time delay before an action occurs.", category:"C" },
+  { id:"d56", kanji:"動作", hiragana:"どうさ", romaji:"dousa", meaning:"Operation", example:"正常に動作しています。(It is operating normally.)", explain:"General word for the operation or behavior of a machine.", category:"C" },
+  { id:"d57", kanji:"作動中", hiragana:"さどうちゅう", romaji:"sadouchuu", meaning:"Operating", example:"ヒーターは作動中です。(The heater is currently operating.)", explain:"Indicates a machine or process is actively running right now.", category:"C" },
+  { id:"d58", kanji:"常温", hiragana:"じょうおん", romaji:"jouon", meaning:"Room temperature", example:"常温に戻りました。(It returned to room temperature.)", explain:"Ambient/room temperature, as a baseline reference.", category:"C" },
+  { id:"d59", kanji:"12V出力", hiragana:"じゅうにぼるとしゅつりょく", romaji:"juuni boruto shutsuryoku", meaning:"12V output", example:"12V出力を測定してください。(Please measure the 12V output.)", explain:"A specific output voltage line, common in control circuits.", category:"D" },
+  { id:"d60", kanji:"7セグ表示", hiragana:"ななせぐひょうじ", romaji:"nanasegu hyouji", meaning:"7-segment display", example:"数値が7セグ表示されます。(The number is shown on the 7-segment display.)", explain:"The act of displaying a value specifically on a 7-segment display.", category:"D" },
+  { id:"d61", kanji:"タイミングチャート", hiragana:"たいみんぐちゃーと", romaji:"taimingu chaato", meaning:"Timing chart", example:"タイミングチャートを確認してください。(Please check the timing chart.)", explain:"A diagram showing the sequence and timing of signals/events.", category:"D" },
+  { id:"d62", kanji:"誤記", hiragana:"ごき", romaji:"goki", meaning:"Typo / incorrect description", example:"マニュアルに誤記がありました。(There was a typo in the manual.)", explain:"An incorrect or mistaken written description, e.g. in documentation.", category:"D" },
+  { id:"d63", kanji:"訂正", hiragana:"ていせい", romaji:"teisei", meaning:"Correction", example:"誤記を訂正します。(I will correct the typo.)", explain:"The act of fixing a mistake in writing or documentation.", category:"D" },
+  { id:"d64", kanji:"裏設定モード", hiragana:"うらせっていもーど", romaji:"urasettei moodo", meaning:"Hidden setting mode", example:"裏設定モードに入ります。(I will enter the hidden setting mode.)", explain:"A special mode that exposes advanced/hidden settings.", category:"D" },
+  { id:"d65", kanji:"基板現在温度値", hiragana:"きばんげんざいおんどち", romaji:"kiban genzai ondochi", meaning:"Current board temperature value", example:"基板現在温度値を確認してください。(Please check the current board temperature value.)", explain:"The real-time temperature reading taken from the circuit board itself.", category:"D" }
+];
+ 
+/* ----------------------------------------------------------------
+   2. STATE
+   ---------------------------------------------------------------- */
+const STORAGE_KEY_WORDS = "jpFactoryVocab_words";        // user-added/edited words
+const STORAGE_KEY_DELETED = "jpFactoryVocab_deletedIds";  // ids of default words user deleted
+ 
+let allWords = [];          // merged final list used everywhere in the app
+let currentListFilter = "ALL";
+let currentFlashFilter = "ALL";
+let currentQuizFilter = "ALL";
+ 
+let flashDeck = [];          // words currently in the flashcard session
+let flashIndex = 0;
+ 
+let quizQuestions = [];      // generated quiz questions for current session
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+ 
+let pendingDeleteId = null;  // id awaiting confirmation in the delete modal
+ 
+/* ----------------------------------------------------------------
+   3. PERSISTENCE HELPERS (LocalStorage)
+   Strategy: we never mutate DEFAULT_WORDS directly. Instead:
+   - User-added words and edits to default words are stored in
+     STORAGE_KEY_WORDS as a full object keyed by id.
+   - If the user deletes a default word, we record its id in
+     STORAGE_KEY_DELETED so it stays hidden after reload.
+   - On load, we merge: start from DEFAULT_WORDS, remove deleted
+     ids, then overlay/extend with anything in STORAGE_KEY_WORDS.
+   ---------------------------------------------------------------- */
+function loadUserWords(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY_WORDS);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){
+    console.error("Failed to load saved words:", e);
+    return {};
+  }
+}
+ 
+function saveUserWords(userWordsMap){
+  try{
+    localStorage.setItem(STORAGE_KEY_WORDS, JSON.stringify(userWordsMap));
+  }catch(e){
+    console.error("Failed to save words:", e);
+    showToast("⚠️ Could not save (storage full or blocked)");
+  }
+}
+ 
+function loadDeletedIds(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY_DELETED);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){
+    return [];
+  }
+}
+ 
+function saveDeletedIds(idsArray){
+  try{
+    localStorage.setItem(STORAGE_KEY_DELETED, JSON.stringify(idsArray));
+  }catch(e){
+    console.error("Failed to save deleted ids:", e);
+  }
+}
+ 
+/* Merge DEFAULT_WORDS + user overlay + deletions into `allWords` */
+function rebuildWordList(){
+  const userWordsMap = loadUserWords();   // { id: wordObject }
+  const deletedIds = loadDeletedIds();    // [id, id, ...]
+ 
+  // Start with defaults, skip anything the user deleted
+  const baseWords = DEFAULT_WORDS.filter(w => !deletedIds.includes(w.id));
+ 
+  // Apply edits to defaults (if userWordsMap has same id, it overrides) and
+  // collect brand-new user words (ids that don't exist in DEFAULT_WORDS)
+  const merged = baseWords.map(w => userWordsMap[w.id] ? userWordsMap[w.id] : w);
+  const defaultIds = new Set(DEFAULT_WORDS.map(w => w.id));
+  Object.keys(userWordsMap).forEach(id=>{
+    if(!defaultIds.has(id) && !deletedIds.includes(id)){
+      merged.push(userWordsMap[id]);
+    }
+  });
+ 
+  allWords = merged;
+}
+ 
+/* Save or update a single word (handles both add + edit) */
+function upsertWord(wordObj){
+  const userWordsMap = loadUserWords();
+  userWordsMap[wordObj.id] = wordObj;
+  saveUserWords(userWordsMap);
+  rebuildWordList();
+}
+ 
+/* Delete a word by id, whether it's a default or user-added word */
+function deleteWord(id){
+  const userWordsMap = loadUserWords();
+  const isDefault = DEFAULT_WORDS.some(w => w.id === id);
+ 
+  if(isDefault){
+    // mark as deleted so it's excluded after merge, and remove any edit overlay
+    const deletedIds = loadDeletedIds();
+    if(!deletedIds.includes(id)) deletedIds.push(id);
+    saveDeletedIds(deletedIds);
+    delete userWordsMap[id];
+    saveUserWords(userWordsMap);
+  }else{
+    // it's purely a user-added word — just remove it from the overlay map
+    delete userWordsMap[id];
+    saveUserWords(userWordsMap);
+  }
+  rebuildWordList();
+}
+ 
+function generateId(){
+  return "u" + Date.now() + Math.floor(Math.random()*1000);
+}
+ 
+/* ----------------------------------------------------------------
+   4. NAVIGATION
+   Simple show/hide of .view sections to simulate multi-page nav
+   without reloading anything (keeps the app a single file).
+   ---------------------------------------------------------------- */
+function navigateTo(viewName){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById("view-" + viewName);
+  if(target) target.classList.add("active");
+ 
+  // sync bottom nav active state
+  document.querySelectorAll(".bottom-nav button").forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.nav === viewName);
+  });
+ 
+  // view-specific setup work
+  if(viewName === "home") renderHome();
+  if(viewName === "list") renderVocabList();
+  if(viewName === "flashcard") setupFlashcards();
+  if(viewName === "quiz") resetQuizToSetup();
+  if(viewName === "add" && !document.getElementById("editingId").value){
+    resetWordForm(); // fresh "add" form unless we're mid-edit
+  }
+ 
+  window.scrollTo({top:0, behavior:"instant"});
+}
+ 
+// Delegate all [data-nav] clicks app-wide to navigateTo()
+document.addEventListener("click", (e)=>{
+  const navBtn = e.target.closest("[data-nav]");
+  if(navBtn){
+    navigateTo(navBtn.dataset.nav);
+  }
+});
+ 
+/* ----------------------------------------------------------------
+   5. TOAST NOTIFICATIONS
+   ---------------------------------------------------------------- */
+let toastTimer = null;
+function showToast(message){
+  const toastEl = document.getElementById("toast");
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastEl.classList.remove("show"), 2200);
+}
+ 
+/* ----------------------------------------------------------------
+   6. HOME VIEW
+   ---------------------------------------------------------------- */
+function renderHome(){
+  document.getElementById("headerStat").textContent = allWords.length + " words";
+ 
+  const counts = {A:0,B:0,C:0,D:0};
+  allWords.forEach(w => { if(counts[w.category] !== undefined) counts[w.category]++; });
+ 
+  const statsRow = document.getElementById("homeStatsRow");
+  statsRow.innerHTML = ["A","B","C","D"].map(cat => `
+    <div class="stat-box" data-cat="${cat}">
+      <div class="num">${counts[cat]}</div>
+      <div class="lbl">Level ${cat}</div>
+    </div>
+  `).join("");
+}
+ 
+/* ----------------------------------------------------------------
+   7. VOCABULARY LIST VIEW (search + filter + edit/delete entry points)
+   ---------------------------------------------------------------- */
+function renderVocabList(){
+  const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+  const container = document.getElementById("vocabListContainer");
+ 
+  let filtered = allWords.filter(w=>{
+    const matchesCategory = currentListFilter === "ALL" || w.category === currentListFilter;
+    if(!matchesCategory) return false;
+    if(!searchTerm) return true;
+    return (
+      w.kanji.toLowerCase().includes(searchTerm) ||
+      w.hiragana.toLowerCase().includes(searchTerm) ||
+      w.romaji.toLowerCase().includes(searchTerm) ||
+      w.meaning.toLowerCase().includes(searchTerm)
+    );
+  });
+ 
+  if(filtered.length === 0){
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="big-icon">🔍</div>
+        <p>No words found. Try a different search or category.</p>
+      </div>`;
+    return;
+  }
+ 
+  container.innerHTML = filtered.map(w => `
+    <div class="vocab-card" data-cat="${w.category}">
+      <div class="vocab-main">
+        <div class="vocab-kanji">${escapeHtml(w.kanji)} <span class="cat-tag" data-cat="${w.category}">${w.category}</span></div>
+        <div class="vocab-sub">${escapeHtml(w.hiragana)}<span class="dot">•</span>${escapeHtml(w.romaji)}</div>
+        <div class="vocab-meaning">${escapeHtml(w.meaning)}</div>
+      </div>
+      <div class="vocab-actions">
+        <button class="icon-btn" data-edit="${w.id}" title="Edit">✏️</button>
+        <button class="icon-btn danger" data-delete="${w.id}" title="Delete">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+ 
+// Search box: live-filter as the user types
+document.getElementById("searchInput").addEventListener("input", renderVocabList);
+ 
+// Search form: submitting (clicking the Search button, or pressing Enter)
+// runs the same filter logic and prevents the page from reloading.
+document.getElementById("searchForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+  renderVocabList();
+  document.getElementById("searchInput").blur(); // dismiss mobile keyboard after search
+});
+ 
+// Category filter pills (vocabulary list view)
+document.getElementById("filterPills").addEventListener("click", (e)=>{
+  const pill = e.target.closest(".pill");
+  if(!pill) return;
+  document.querySelectorAll("#filterPills .pill").forEach(p=>p.classList.remove("active"));
+  pill.classList.add("active");
+  currentListFilter = pill.dataset.cat;
+  renderVocabList();
+});
+ 
+// Edit / Delete buttons inside vocab cards (event delegation since list re-renders)
+document.getElementById("vocabListContainer").addEventListener("click", (e)=>{
+  const editBtn = e.target.closest("[data-edit]");
+  const deleteBtn = e.target.closest("[data-delete]");
+ 
+  if(editBtn){
+    openEditForm(editBtn.dataset.edit);
+  }
+  if(deleteBtn){
+    openDeleteConfirm(deleteBtn.dataset.delete);
+  }
+});
+ 
+/* HTML-escape helper to keep user-entered text safe when inserted via innerHTML */
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+ 
+/* ----------------------------------------------------------------
+   8. ADD / EDIT WORD FORM
+   ---------------------------------------------------------------- */
+function resetWordForm(){
+  document.getElementById("wordForm").reset();
+  document.getElementById("editingId").value = "";
+  document.getElementById("addViewTitle").textContent = "Add Word";
+  document.getElementById("submitFormBtn").textContent = "Save Word";
+  document.getElementById("catA").checked = true;
+}
+ 
+function openEditForm(id){
+  const word = allWords.find(w => w.id === id);
+  if(!word) return;
+ 
+  document.getElementById("editingId").value = word.id;
+  document.getElementById("inputKanji").value = word.kanji;
+  document.getElementById("inputHiragana").value = word.hiragana;
+  document.getElementById("inputRomaji").value = word.romaji;
+  document.getElementById("inputMeaning").value = word.meaning;
+  document.getElementById("inputExample").value = word.example || "";
+  document.getElementById("inputExplain").value = word.explain || "";
+  document.getElementById("cat" + word.category).checked = true;
+ 
+  document.getElementById("addViewTitle").textContent = "Edit Word";
+  document.getElementById("submitFormBtn").textContent = "Update Word";
+ 
+  navigateTo("add");
+}
+ 
+document.getElementById("wordForm").addEventListener("submit", (e)=>{
+  e.preventDefault();
+ 
+  const editingId = document.getElementById("editingId").value;
+  const wordObj = {
+    id: editingId || generateId(),
+    kanji: document.getElementById("inputKanji").value.trim(),
+    hiragana: document.getElementById("inputHiragana").value.trim(),
+    romaji: document.getElementById("inputRomaji").value.trim(),
+    meaning: document.getElementById("inputMeaning").value.trim(),
+    example: document.getElementById("inputExample").value.trim(),
+    explain: document.getElementById("inputExplain").value.trim(),
+    category: document.querySelector('input[name="category"]:checked').value
+  };
+ 
+  if(!wordObj.kanji || !wordObj.hiragana || !wordObj.romaji || !wordObj.meaning){
+    showToast("⚠️ Please fill in all required fields");
+    return;
+  }
+ 
+  upsertWord(wordObj);
+  showToast(editingId ? "✅ Word updated" : "✅ Word added");
+  resetWordForm();
+  navigateTo("list");
+});
+ 
+document.getElementById("cancelFormBtn").addEventListener("click", ()=>{
+  resetWordForm();
+  navigateTo("home");
+});
+ 
+/* ----------------------------------------------------------------
+   9. DELETE CONFIRMATION MODAL
+   ---------------------------------------------------------------- */
+function openDeleteConfirm(id){
+  const word = allWords.find(w => w.id === id);
+  if(!word) return;
+  pendingDeleteId = id;
+  document.getElementById("deleteModalText").textContent =
+    `"${word.kanji} (${word.meaning})" will be permanently removed.`;
+  document.getElementById("deleteModal").classList.add("show");
+}
+ 
+document.getElementById("cancelDeleteBtn").addEventListener("click", ()=>{
+  pendingDeleteId = null;
+  document.getElementById("deleteModal").classList.remove("show");
+});
+ 
+document.getElementById("confirmDeleteBtn").addEventListener("click", ()=>{
+  if(pendingDeleteId){
+    deleteWord(pendingDeleteId);
+    showToast("🗑️ Word deleted");
+  }
+  pendingDeleteId = null;
+  document.getElementById("deleteModal").classList.remove("show");
+  renderVocabList();
+  renderHome();
+});
+ 
+// Close modal if user taps the dark overlay outside the box
+document.getElementById("deleteModal").addEventListener("click", (e)=>{
+  if(e.target.id === "deleteModal"){
+    pendingDeleteId = null;
+    document.getElementById("deleteModal").classList.remove("show");
+  }
+});
+ 
+/* ----------------------------------------------------------------
+   10. FLASHCARD MODE
+   ---------------------------------------------------------------- */
+function setupFlashcards(){
+  buildFlashDeck();
+  flashIndex = 0;
+  renderFlashcard();
+ 
+  // sync filter pill UI to whatever filter is currently active
+  document.querySelectorAll("#flashFilterPills .pill").forEach(p=>{
+    p.classList.toggle("active", p.dataset.cat === currentFlashFilter);
+  });
+}
+ 
+function buildFlashDeck(){
+  flashDeck = currentFlashFilter === "ALL"
+    ? [...allWords]
+    : allWords.filter(w => w.category === currentFlashFilter);
+}
+ 
+function renderFlashcard(){
+  const card = document.getElementById("flashcardEl");
+  card.classList.remove("flipped"); // always show front when navigating to a new card
+ 
+  if(flashDeck.length === 0){
+    document.getElementById("flashKanji").textContent = "—";
+    document.getElementById("flashHira").textContent = "No words in this category yet";
+    document.getElementById("flashRomaji").textContent = "";
+    document.getElementById("flashEn").textContent = "";
+    document.getElementById("flashExample").textContent = "";
+    document.getElementById("flashExplain").textContent = "";
+    document.getElementById("flashPosLabel").textContent = "0 / 0";
+    document.getElementById("flashProgressFill").style.width = "0%";
+    return;
+  }
+ 
+  const word = flashDeck[flashIndex];
+  document.getElementById("flashCatTag").textContent = word.category;
+  document.getElementById("flashCatTag").dataset.cat = word.category;
+  document.getElementById("flashKanji").textContent = word.kanji;
+  document.getElementById("flashHira").textContent = word.hiragana;
+  document.getElementById("flashRomaji").textContent = word.romaji;
+  document.getElementById("flashEn").textContent = word.meaning;
+  document.getElementById("flashExample").textContent = word.example ? "📝 " + word.example : "";
+  document.getElementById("flashExplain").textContent = word.explain ? "💡 " + word.explain : "";
+ 
+  document.getElementById("flashPosLabel").textContent = (flashIndex+1) + " / " + flashDeck.length;
+  document.getElementById("flashProgressFill").style.width = (((flashIndex+1)/flashDeck.length)*100) + "%";
+}
+ 
+// Tap/click the card to flip between front and back
+document.getElementById("flashcardEl").addEventListener("click", ()=>{
+  if(flashDeck.length === 0) return;
+  document.getElementById("flashcardEl").classList.toggle("flipped");
+});
+ 
+document.getElementById("flashPrevBtn").addEventListener("click", ()=>{
+  if(flashDeck.length === 0) return;
+  flashIndex = (flashIndex - 1 + flashDeck.length) % flashDeck.length;
+  renderFlashcard();
+});
+ 
+document.getElementById("flashNextBtn").addEventListener("click", ()=>{
+  if(flashDeck.length === 0) return;
+  flashIndex = (flashIndex + 1) % flashDeck.length;
+  renderFlashcard();
+});
+ 
+document.getElementById("flashShuffleBtn").addEventListener("click", ()=>{
+  if(flashDeck.length === 0) return;
+  // Fisher-Yates shuffle
+  for(let i = flashDeck.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [flashDeck[i], flashDeck[j]] = [flashDeck[j], flashDeck[i]];
+  }
+  flashIndex = 0;
+  renderFlashcard();
+  showToast("🔀 Shuffled");
+});
+ 
+document.getElementById("flashFilterPills").addEventListener("click", (e)=>{
+  const pill = e.target.closest(".pill");
+  if(!pill) return;
+  document.querySelectorAll("#flashFilterPills .pill").forEach(p=>p.classList.remove("active"));
+  pill.classList.add("active");
+  currentFlashFilter = pill.dataset.cat;
+  buildFlashDeck();
+  flashIndex = 0;
+  renderFlashcard();
+});
+ 
+/* ----------------------------------------------------------------
+   11. QUIZ MODE
+   Multiple choice: correct answer = the word's meaning, 3 wrong
+   options pulled randomly from other words' meanings (so distinct
+   real answers, never made-up nonsense).
+   ---------------------------------------------------------------- */
+function resetQuizToSetup(){
+  document.getElementById("quizSetup").style.display = "block";
+  document.getElementById("quizActive").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+ 
+  document.querySelectorAll("#quizFilterPills .pill").forEach(p=>{
+    p.classList.toggle("active", p.dataset.cat === currentQuizFilter);
+  });
+  validateQuizPool();
+}
+ 
+document.getElementById("quizFilterPills").addEventListener("click", (e)=>{
+  const pill = e.target.closest(".pill");
+  if(!pill) return;
+  document.querySelectorAll("#quizFilterPills .pill").forEach(p=>p.classList.remove("active"));
+  pill.classList.add("active");
+  currentQuizFilter = pill.dataset.cat;
+  validateQuizPool();
+});
+ 
+function getQuizPool(){
+  return currentQuizFilter === "ALL" ? allWords : allWords.filter(w => w.category === currentQuizFilter);
+}
+ 
+function validateQuizPool(){
+  const pool = getQuizPool();
+  const startBtn = document.getElementById("startQuizBtn");
+  const msg = document.getElementById("quizNotEnoughMsg");
+  // need at least 4 distinct words to build 4 unique multiple-choice options
+  if(pool.length < 4){
+    startBtn.disabled = true;
+    msg.style.display = "block";
+  }else{
+    startBtn.disabled = false;
+    msg.style.display = "none";
+  }
+}
+ 
+document.getElementById("startQuizBtn").addEventListener("click", startQuiz);
+document.getElementById("quizRetryBtn").addEventListener("click", startQuiz);
+ 
+function startQuiz(){
+  const pool = getQuizPool();
+  if(pool.length < 4) return;
+ 
+  // Build one question per word in pool (shuffled order), capped at 15 for a focused session
+  const shuffledPool = shuffleArray([...pool]);
+  const questionWords = shuffledPool.slice(0, Math.min(15, shuffledPool.length));
+ 
+  quizQuestions = questionWords.map(correctWord=>{
+    // pick 3 random distractor meanings from the rest of allWords (excluding this word)
+    const distractorsPool = shuffleArray(allWords.filter(w => w.id !== correctWord.id));
+    const distractors = distractorsPool.slice(0, 3).map(w => w.meaning);
+    const options = shuffleArray([correctWord.meaning, ...distractors]);
+    return {
+      word: correctWord,
+      options: options,
+      correctAnswer: correctWord.meaning
+    };
+  });
+ 
+  quizIndex = 0;
+  quizScore = 0;
+  quizAnswered = false;
+ 
+  document.getElementById("quizSetup").style.display = "none";
+  document.getElementById("quizResult").style.display = "none";
+  document.getElementById("quizActive").style.display = "block";
+  document.getElementById("quizTotalLabel").textContent = quizQuestions.length;
+  document.getElementById("quizCatLabel").textContent = currentQuizFilter === "ALL" ? "All categories" : "Level " + currentQuizFilter;
+ 
+  renderQuizQuestion();
+}
+ 
+function renderQuizQuestion(){
+  const q = quizQuestions[quizIndex];
+  quizAnswered = false;
+ 
+  document.getElementById("quizProgressLabel").textContent = `Question ${quizIndex+1} / ${quizQuestions.length}`;
+  document.getElementById("quizQKanji").textContent = q.word.kanji;
+  document.getElementById("quizQHira").textContent = q.word.hiragana;
+  document.getElementById("quizScoreLabel").textContent = quizScore;
+ 
+  const lettered = ["A","B","C","D"];
+  const optionsContainer = document.getElementById("quizOptionsContainer");
+  optionsContainer.innerHTML = q.options.map((opt, idx) => `
+    <button class="quiz-option" data-answer="${escapeHtml(opt)}">
+      <span class="opt-letter">${lettered[idx]}</span>
+      <span>${escapeHtml(opt)}</span>
+    </button>
+  `).join("");
+ 
+  const feedback = document.getElementById("quizFeedback");
+  feedback.classList.remove("show","right","wrong");
+  feedback.textContent = "";
+ 
+  document.getElementById("quizNextBtn").disabled = true;
+}
+ 
+document.getElementById("quizOptionsContainer").addEventListener("click", (e)=>{
+  const optBtn = e.target.closest(".quiz-option");
+  if(!optBtn || quizAnswered) return;
+ 
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const chosen = optBtn.dataset.answer;
+  const isCorrect = chosen === q.correctAnswer;
+ 
+  if(isCorrect) quizScore++;
+ 
+  // reveal correct/incorrect coloring on all options, disable further clicks
+  document.querySelectorAll(".quiz-option").forEach(btn=>{
+    btn.disabled = true;
+    if(btn.dataset.answer === q.correctAnswer){
+      btn.classList.add("correct");
+    }else if(btn === optBtn){
+      btn.classList.add("incorrect");
+    }
+  });
+ 
+  const feedback = document.getElementById("quizFeedback");
+  feedback.classList.add("show", isCorrect ? "right" : "wrong");
+  feedback.textContent = isCorrect
+    ? `✅ Correct! 「${q.word.kanji}」= ${q.word.meaning}`
+    : `❌ Not quite. 「${q.word.kanji}」(${q.word.romaji}) means "${q.word.meaning}".`;
+ 
+  document.getElementById("quizScoreLabel").textContent = quizScore;
+  document.getElementById("quizNextBtn").disabled = false;
+});
+ 
+document.getElementById("quizNextBtn").addEventListener("click", ()=>{
+  quizIndex++;
+  if(quizIndex >= quizQuestions.length){
+    showQuizResult();
+  }else{
+    renderQuizQuestion();
+  }
+});
+ 
+function showQuizResult(){
+  document.getElementById("quizActive").style.display = "none";
+  document.getElementById("quizResult").style.display = "block";
+  document.getElementById("resultScore").textContent = `${quizScore}/${quizQuestions.length}`;
+ 
+  const pct = Math.round((quizScore / quizQuestions.length) * 100);
+  let msg = "questions correct";
+  if(pct === 100) msg = "Perfect score! 🎉";
+  else if(pct >= 80) msg = "Great job! 👏";
+  else if(pct >= 50) msg = "Good effort — keep practicing 💪";
+  else msg = "Keep studying — you'll get there 📖";
+  document.getElementById("resultLabel").textContent = msg;
+}
+ 
+/* Fisher-Yates shuffle, returns a new shuffled array (non-mutating copy-in) */
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+ 
+/* ----------------------------------------------------------------
+   12. INIT
+   ---------------------------------------------------------------- */
+function init(){
+  rebuildWordList();
+  renderHome();
+}
+ 
+init();
+</script>
+</body>
+</html>
+ 
